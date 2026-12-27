@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/LucasCoutoDuarte/escrita-humana/actions/workflows/testes.yml"><img src="https://github.com/LucasCoutoDuarte/escrita-humana/actions/workflows/testes.yml/badge.svg" alt="Situação dos testes automatizados"></a>
   <img src="https://img.shields.io/badge/Python-3.8%2B-257de0" alt="Python 3.8 ou mais novo">
   <img src="https://img.shields.io/badge/depend%C3%AAncias-0-0a7d1c" alt="Nenhuma dependência">
   <img src="https://img.shields.io/badge/formatos-docx%20%7C%20pptx%20%7C%20md%20%7C%20txt-59636e" alt="Lê docx, pptx, md e txt">
@@ -17,7 +18,7 @@ Skill para assistentes de IA, com um verificador em Python, que revisa textos em
 |:---:|:---:|:---:|:---:|
 | analisadas para calibrar, entre humanas e de IA | regulares escritas para o português | de fórmulas típicas, com peso próprio | além da biblioteca padrão do Python |
 
-**Navegue:** [Vantagens](#o-que-seu-texto-ganha) · [Como funciona](#como-funciona) · [Medição](#o-que-os-dados-mostram) · [Decisões técnicas](#decisões-técnicas) · [Instalação](#instalação) · [Uso](#como-usar) · [Limites](#limites)
+**Navegue:** [Vantagens](#o-que-seu-texto-ganha) · [Como funciona](#como-funciona) · [Medição](#o-que-os-dados-mostram) · [Decisões técnicas](#decisões-técnicas) · [Testes](#testes) · [Instalação](#instalação) · [Uso](#como-usar) · [Limites](#limites)
 
 ## O que seu texto ganha
 
@@ -126,6 +127,16 @@ escrita-humana/
 │   └── exemplos.md                 casos completos de antes e depois
 └── scripts/
     └── varredura.py                verificador
+```
+
+## Testes
+
+A cada commit, o GitHub Actions roda 30 testes em Linux (Python 3.8, 3.11 e 3.13), Windows e macOS. Eles cobrem as decisões da tabela acima, a leitura de `.docx` e `.pptx`, os erros plantados em `exemplos/` e o `escrita-humana.zip`, que precisa ser idêntico à pasta da skill.
+
+Para rodar no seu computador, sem instalar nada além do Python:
+
+```bash
+python -m unittest discover -s tests -v
 ```
 
 ## Instalação
