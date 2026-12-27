@@ -1,47 +1,121 @@
+<p align="center">
+  <img src="imagens/capa.png" alt="Parágrafo de 56 palavras com o enfeite riscado, ao lado da versão revisada de 22 palavras com os mesmos números" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.8%2B-257de0" alt="Python 3.8 ou mais novo">
+  <img src="https://img.shields.io/badge/depend%C3%AAncias-0-0a7d1c" alt="Nenhuma dependência">
+  <img src="https://img.shields.io/badge/formatos-docx%20%7C%20pptx%20%7C%20md%20%7C%20txt-59636e" alt="Lê docx, pptx, md e txt">
+  <img src="https://img.shields.io/badge/licen%C3%A7a-CC%20BY--SA%204.0-59636e" alt="Licença CC BY-SA 4.0">
+</p>
+
 # Escrita humana
 
-Skill para assistentes de IA que revisa textos em português e tira deles a cara de texto de IA, sem inventar fatos e sem perder dados, citações ou a voz de quem assina.
+Skill para assistentes de IA, com um verificador em Python, que revisa textos em português e tira deles a cara de texto de IA. Ela separa o que o texto informa, reescreve a partir disso e confere por código se algum dado se perdeu ou foi inventado.
 
-Funciona com artigo, TCC, relatório, plano de negócio, e-mail, post, aula, slide e site.
+| 163,6 mil palavras | 120 expressões | 27 famílias | 0 dependências |
+|:---:|:---:|:---:|:---:|
+| analisadas para calibrar, entre humanas e de IA | regulares escritas para o português | de fórmulas típicas, com peso próprio | além da biblioteca padrão do Python |
 
-- [Por que isso importa](#por-que-isso-importa)
-- [Antes e depois](#antes-e-depois)
-- [O que ela faz](#o-que-ela-faz)
-- [Instalação](#instalação)
-- [Como usar](#como-usar)
-- [Limites](#limites)
-- [Fonte e licença](#fonte-e-licença)
+**Navegue:** [Vantagens](#o-que-seu-texto-ganha) · [Como funciona](#como-funciona) · [Medição](#o-que-os-dados-mostram) · [Decisões técnicas](#decisões-técnicas) · [Instalação](#instalação) · [Uso](#como-usar) · [Limites](#limites)
 
-## Por que isso importa
+## O que seu texto ganha
 
-Um modelo de linguagem escreve o que é mais provável para qualquer assunto. O detalhe raro some, e no lugar dele entra um elogio que serviria para tudo. A praga que levou 40% da lavoura vira "um desafio significativo para o setor".
+Um modelo de linguagem escreve o que é mais provável para qualquer assunto. O detalhe raro some, e no lugar dele entra um elogio que serviria para tudo: a praga que levou 40% da lavoura vira "um desafio significativo para o setor". O leitor termina o parágrafo sem saber o que aconteceu.
 
-Quem perde é o leitor. Ele termina o parágrafo sem saber o que aconteceu, onde, quanto e segundo quem. Num relatório, isso atrapalha uma decisão. Num artigo, esconde afirmação sem fonte. Num e-mail, enterra o pedido na quarta linha.
+| Seu texto | Sem revisão | Com a skill |
+|---|---|---|
+| Artigo ou TCC | Afirmação sem fonte passa escondida em "estudos recentes mostram" | A frase sem citação é apontada, e as citações são cruzadas com a lista de referências |
+| Relatório ou plano de negócio | O resultado fica soterrado em "avanços" e "desafios" | O número vem primeiro, e o que falta vira pergunta para você |
+| E-mail | O pedido aparece na quarta linha | O pedido abre a mensagem |
+| Post | Gancho, emoji e moral da história | O caso que só você viveu |
+| Texto colado do chatbot | Sobram `oaicite`, `turn0search0`, asteriscos e campos vazios | Texto limpo, com aviso de onde uma fonte se perdeu |
 
-Trocar "crucial" por "essencial" não conserta nada, porque o buraco de informação continua lá. Esta skill parte do que o texto informa e reescreve a partir disso. O que falta vira pergunta para o autor.
+A sua voz tem prioridade. Se você mandar textos seus, a revisão segue o seu jeito de escrever. Se o texto já está bom, ela diz isso e não mexe.
 
-Há também o problema da língua. As listas de palavras mais conhecidas saíram de estudos em inglês, e lista traduzida não funciona automaticamente em português. Por isso os sinais usados aqui foram contados em 117 mil palavras escritas por pessoas e 47 mil geradas por IA, todas em português. Os números e as ressalvas estão no [catálogo de sinais](escrita-humana/references/catalogo-de-sinais.md).
+## Como funciona
 
-## Antes e depois
+```mermaid
+flowchart TB
+    A[Texto original] --> B[Varredura<br/>Python]
+    B --> C{Densidade<br/>de sinais}
+    C -->|até 15| D[Correção pontual]
+    C -->|15 a 45| E[Reescrita das<br/>frases marcadas]
+    C -->|acima de 45| F[Reescrita a partir<br/>das informações]
+    D --> G[Comparação<br/>Python]
+    E --> G
+    F --> G
+    G -->|dado sumiu ou apareceu| H[Corrigir]
+    H --> G
+    G -->|confere| I[Texto revisado<br/>e lista do que conferir]
+```
 
-> A adoção do pastejo rotacionado representou um marco transformador para a propriedade, contribuindo significativamente para a otimização dos recursos disponíveis. Com a divisão da área em 12 piquetes, a lotação passou de 1,1 para 2,3 UA/ha em dois anos, evidenciando não apenas o potencial produtivo da fazenda, mas também o compromisso do produtor com a sustentabilidade.
+O modelo de linguagem faz o que exige julgamento: entender, cortar, reescrever. O código faz o que precisa dar sempre o mesmo resultado: contar, comparar, validar.
 
-Depois:
+### A conferência que pega o erro da própria IA
 
-> Com o pastejo rotacionado, a área foi dividida em 12 piquetes. Em dois anos, a lotação passou de 1,1 para 2,3 UA/ha.
+Uma IA que revisa também pode inventar. Aqui a revisão foi alterada de propósito, com oito erros. O comando mostra a citação falsa, a fala adulterada, o "m²" que virou "ha", o "pode reduzir" que virou certeza e a negação que sumiu:
 
-E a pergunta que acompanha a entrega: houve adubação ou irrigação no mesmo período? Se sim, vale citar, porque o ganho não viria só da divisão dos piquetes.
+<img src="imagens/terminal-comparar.png" alt="Saída do comando comparar, com número, citação, nome e trecho entre aspas que apareceram ou sumiram, unidade trocada e queda de ressalvas e negações" width="100%">
 
-Há mais casos em [exemplos.md](escrita-humana/references/exemplos.md), cada um com a versão mal corrigida ao lado.
+<details>
+<summary>Ver a análise do texto original</summary>
 
-## O que ela faz
+<img src="imagens/terminal-analisar.png" alt="Saída do comando analisar, com três fórmulas localizadas, ritmo das frases e densidade" width="100%">
 
-- Reescreve frases feitas, elogio vazio, travessão em excesso, negrito espalhado e lista com rótulo em todo item.
-- Limpa restos de chatbot, como `oaicite`, `turn0search0`, Markdown exposto e campos por preencher.
-- Compara original e revisado e mostra número, citação ou nome que sumiu ou apareceu.
-- Cruza as citações do texto com a lista de referências e confere o dígito dos ISBN.
-- Adapta a revisão ao gênero: o que soa natural num post soa errado num artigo.
-- Deixa quieto o texto que já está bom.
+</details>
+
+Os dois arquivos estão em [`exemplos/`](exemplos), com dados fictícios, para você repetir o teste.
+
+## O que os dados mostram
+
+As listas de palavras mais conhecidas saíram de estudos em inglês, e lista traduzida não funciona automaticamente em português. Por isso cada sinal foi contado em 116,7 mil palavras escritas por pessoas antes de 2022 (jornal, artigo científico, notícia institucional e literatura) e em 46,9 mil geradas por IA.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="imagens/sinais-escuro.png">
+  <img src="imagens/sinais-claro.png" alt="Barras comparando oito sinais em textos de IA e de pessoas. Gerúndio de arremate: 18,3 contra 1,5 por 10 mil palavras" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="imagens/densidade-escuro.png">
+  <img src="imagens/densidade-claro.png" alt="Pontos mostrando a densidade de sinais de 338 trechos humanos, quase todos abaixo de 15, e de 138 textos de IA, espalhados até 174" width="100%">
+</picture>
+
+A medição também contrariou um conselho comum. A variação no tamanho das frases da IA (0,33 a 0,40) ficou na mesma faixa da de artigos científicos e notícias institucionais escritos por gente (0,40 e 0,39). Embaralhar frases curtas e longas não deixa o texto mais humano, e a skill não faz isso.
+
+Os gráficos descrevem a amostra usada para criar as regras, e não um teste independente. Parte dos sinais foi escrita depois de ler esses textos de IA, o que favorece o lado da IA nos números. A tabela completa e as ressalvas estão no [catálogo de sinais](escrita-humana/references/catalogo-de-sinais.md).
+
+## Decisões técnicas
+
+```mermaid
+flowchart TB
+    subgraph Entrada
+        T[.txt e .md]
+        W[.docx<br/>XML do Word]
+        S[.pptx<br/>XML dos slides]
+    end
+    T --> M[Blocos: título, item,<br/>parágrafo, tabela]
+    W --> M
+    S --> M
+    M --> R[Sinais e resíduos<br/>120 expressões]
+    M --> Q[Ritmo e forma]
+    M --> C[Citações, ISBN e DOI]
+    R --> N[Densidade por mil palavras]
+    Q --> O[Relatório em texto ou JSON]
+    C --> O
+    N --> O
+```
+
+| Problema | Solução |
+|---|---|
+| Termo técnico parece vício de IA ("diferença significativa", "potencial hídrico") | Filtro de contexto descarta o uso técnico antes de contar |
+| "Ca+2" tem o formato de um resíduo do ChatGPT ("Wikipedia+1") | A expressão exige nome próprio com quatro letras ou mais |
+| "(SILVA; SOUZA, 2019)" é uma obra, "(SILVA, 2018; SOUZA, 2019)" são duas | O analisador agrupa autores até encontrar o ano |
+| A citação usa a sigla e a lista traz o nome por extenso (IRGA, SOSBAI) | A sigla é casada com as letras do nome, na ordem |
+| Instalar biblioteca nem sempre é possível onde a IA roda | `.docx` e `.pptx` são lidos direto do XML, só com a biblioteca padrão |
+| Instrução longa ocupa a memória de trabalho do modelo | O `SKILL.md` é curto, e catálogo, gêneros e exemplos só são abertos quando necessários |
+
+Testado em cinco artigos publicados, o cruzamento de referências achou divergência real em dois: ano trocado, nome de autor grafado de dois jeitos e citação sem referência. Um texto de 13 mil palavras é analisado em cerca de 0,25 segundo.
 
 ```text
 escrita-humana/
@@ -51,7 +125,7 @@ escrita-humana/
 │   ├── generos.md                  o que muda em cada tipo de texto
 │   └── exemplos.md                 casos completos de antes e depois
 └── scripts/
-    └── varredura.py                verificador, só com a biblioteca padrão do Python
+    └── varredura.py                verificador
 ```
 
 ## Instalação
